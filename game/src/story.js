@@ -23,6 +23,7 @@ export const LOOK_LINES = {
   captain: 'Old Captain Brine. He kept this light for thirty years before me — and still comes by to check on it.',
   lamp: 'The great brass lamp. Dark and cold. It needs oil first, then a spark.',
   lampOiled: 'The lamp is oiled and waiting. It only needs a spark now.',
+  lampLit: 'She\'s burning bright — the light is back, and the ships can see her.',
   chest: 'Granddad\'s old tool chest. Locked tight — the brass key should fit.',
   chestOpen: 'The chest stands open. Inside: oil rags, spare wicks, and the flint striker.',
   telescope: 'The old brass telescope. On a clear night you can see the harbour lights from here.',

@@ -138,7 +138,8 @@ function defaultHotspotAction(world, id) {
     if (state.chestOpen) say(world, '', LOOK_LINES.chestOpen);
     else say(world, 'Mara', LOOK_LINES.chest);
   } else if (id === 'lamp') {
-    say(world, 'Mara', state.lampOiled ? LOOK_LINES.lampOiled : LOOK_LINES.lamp);
+    if (state.lampLit) say(world, 'Mara', LOOK_LINES.lampLit);
+    else say(world, 'Mara', state.lampOiled ? LOOK_LINES.lampOiled : LOOK_LINES.lamp);
   }
 }
 
@@ -159,6 +160,10 @@ function useItemOn(world, item, id) {
     return;
   }
   if (id === 'lamp' && item === ITEM_OIL) {
+    if (state.lampLit) {
+      say(world, 'Mara', 'She\'s already burning bright — no more oil needed.');
+      return;
+    }
     if (state.lampOiled) {
       say(world, 'Mara', 'The lamp is already oiled. It only needs a spark now.');
       return;

@@ -24,6 +24,8 @@ export function createRenderer(canvas) {
     { x: 520, y: 150, scale: 0.8, speed: 2 },
     { x: 820, y: 70, scale: 1.3, speed: 4 },
     { x: 1120, y: 200, scale: 0.7, speed: 2.5 },
+    { x: 640, y: 300, scale: 0.9, speed: 2.2 },
+    { x: 900, y: 330, scale: 0.7, speed: 3 },
   ];
 
   function fitCanvas() {
@@ -100,6 +102,12 @@ export function createRenderer(canvas) {
       ctx.ellipse(cx, cloud.y + 12 * cloud.scale, 52 * cloud.scale, 8 * cloud.scale, 0, 0, Math.PI * 2);
       ctx.fill();
     }
+    // A distant ship on the horizon, answering the empty mid-sky band.
+    ctx.fillStyle = '#2b2140';
+    ctx.beginPath();
+    ctx.moveTo(548, 428); ctx.lineTo(596, 428); ctx.lineTo(588, 420); ctx.lineTo(556, 420); ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(572, 420); ctx.lineTo(572, 396); ctx.lineTo(590, 420); ctx.closePath(); ctx.fill();
     // Distant headland, dark against the sunset.
     ctx.fillStyle = '#3a2b55';
     ctx.beginPath();
@@ -598,8 +606,10 @@ export function createRenderer(canvas) {
       // A small name tag above the spot.
       const label = HOTSPOT_TAGS[spot.id];
       const textWidth = ctx.measureText(label).width;
-      const tagX = Math.max(8, Math.min(FIELD.width - textWidth - 24, cx - textWidth / 2 - 8));
-      const tagY = spot.y - 30;
+      const TAG_DX = { chest: -30 };
+      const TAG_DY = { chest: -28 };
+      const tagX = Math.max(8, Math.min(FIELD.width - textWidth - 24, cx - textWidth / 2 - 8 + (TAG_DX[spot.id] ?? 0)));
+      const tagY = spot.y - 30 + (TAG_DY[spot.id] ?? 0);
       ctx.fillStyle = 'rgba(20, 16, 31, 0.78)';
       roundRect(tagX, tagY, textWidth + 16, 20, 10);
       ctx.fill();

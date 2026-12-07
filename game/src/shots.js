@@ -2,7 +2,7 @@
 // real state a player can reach, paints it twice and sets window.__shotReady, so the frame
 // is what the game really looks like at that moment, and the same seed always gives it.
 import { say } from './world.js';
-import { CAPTAIN_LINES, SOLVE_LINES, ENDING_LINE } from './story.js';
+import { CAPTAIN_LINES, SOLVE_LINES } from './story.js';
 
 /**
  * Stage `name` on `world` and return nothing; the caller paints the frame.
@@ -40,7 +40,7 @@ export function stageShot(name, world) {
     state.beamAngle = -0.9;
     state.steps = 5;
     state.elapsed = 96;
-    say(world, '', ENDING_LINE);
+    say(world, '', SOLVE_LINES.lampLit);
   } else {
     // cover: the opening scene, Mara mid-path, the captain's opening line showing.
     state.maraX = 640;

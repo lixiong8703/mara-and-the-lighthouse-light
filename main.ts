@@ -8,7 +8,7 @@
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
@@ -16,6 +16,10 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+
+const SCREENSHOT_MAX_BYTES = 262144;
+const GAME_MAX_FILES = 993;
+const GAME_MAX_BYTES = 50331648;
 
 // This entry's own pre-flight checks, before buildDossier runs: the screenshots the
 // judge sees must be 3 or 4 real images inside the size cap, and game/index.html must
@@ -29,8 +33,13 @@ function preflight(): string[] {
     const shots = readdirSync(shotsDir).filter((name) => !name.startsWith('.')).sort();
     if (shots.length < 3 || shots.length > 4) problems.push(`preflight: screenshots/ holds ${shots.length} files, not 3 or 4`);
     for (const name of shots) {
-      const size = lstatSync(join(shotsDir, name)).size;
-      if (size > DOSSIER_MAX_BYTES) problems.push(`preflight: screenshots/${name} is ${size} bytes (max ${DOSSIER_MAX_BYTES})`);
+      const shotPath = join(shotsDir, name);
+      const size = lstatSync(shotPath).size;
+      if (size > SCREENSHOT_MAX_BYTES) problems.push(`preflight: screenshots/${name} is ${size} bytes (max ${SCREENSHOT_MAX_BYTES})`);
+      const head = readFileSync(shotPath).subarray(0, 4);
+      const isJpeg = head[0] === 0xff && head[1] === 0xd8 && head[2] === 0xff;
+      const isPng = head[0] === 0x89 && head[1] === 0x50 && head[2] === 0x4e && head[3] === 0x47;
+      if (!isJpeg && !isPng) problems.push(`preflight: screenshots/${name} is not a JPEG or PNG file`);
     }
   }
   const index = join(here, 'game', 'index.html');
@@ -38,6 +47,25 @@ function preflight(): string[] {
   else if (lstatSync(index).size > INDEX_HTML_MAX_BYTES) problems.push('preflight: game/index.html is over its 1 MiB cap');
   const vendor = join(here, 'vendor', 'makefun-game.ts');
   if (!existsSync(vendor)) problems.push('preflight: vendor/makefun-game.ts is missing (the kit library, copied unchanged)');
+  const gameDir = join(here, 'game');
+  if (!existsSync(gameDir)) {
+    problems.push('preflight: game/ is missing (the playable static files)');
+  } else {
+    let files = 0;
+    let bytes = 0;
+    const stack = [gameDir];
+    while (stack.length > 0) {
+      const dir = stack.pop();
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const path = join(dir, entry.name);
+        if (entry.isDirectory()) stack.push(path);
+        else if (entry.isFile()) { files += 1; bytes += lstatSync(path).size; }
+        else problems.push(`preflight: game/${path.slice(gameDir.length + 1)} is a symbolic link or special file`);
+      }
+    }
+    if (files > GAME_MAX_FILES) problems.push(`preflight: game/ holds ${files} files (max ${GAME_MAX_FILES})`);
+    if (bytes > GAME_MAX_BYTES) problems.push(`preflight: game/ files come to ${bytes} bytes (max ${GAME_MAX_BYTES})`);
+  }
   return problems;
 }
 
